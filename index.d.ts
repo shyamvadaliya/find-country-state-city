@@ -69,6 +69,12 @@ export interface City {
  * getCountry('india'); // [{ name: 'India', code: 'IN', ... }]
  * getCountry('IN');    // [{ name: 'India', code: 'IN', ... }]
  * getCountry('IND');   // [{ name: 'India', code: 'IN', ... }]
+ * getCountry('Turkey');// [{ name: 'Türkiye', code: 'TR', ... }] — former name
+ *
+ * Former ISO 3166-1 names (`"Turkey"`, `"Swaziland"`, `"Czech Republic"`, ...)
+ * and the ASCII spellings of names stored with diacritics (`"Curacao"`,
+ * `"Reunion"`, ...) resolve to the current record. They are consulted only
+ * when name, alpha-2 and alpha-3 all miss, so canonical values always win.
  */
 export declare function getCountry(name?: string): Country[];
 

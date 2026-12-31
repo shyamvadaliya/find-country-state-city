@@ -56,6 +56,42 @@ function copyAll(list) {
 // Country index
 // ---------------------------------------------------------------------------
 
+/**
+ * Former and alternate country names mapped to the `name` currently held in
+ * assets/country.json. Keys must be lowercase.
+ *
+ * These are consulted only when an exact match on name, alpha-2 code or
+ * alpha-3 code finds nothing, so canonical values always win. The map keeps
+ * calls such as `getCountry('Turkey')` working now that the data carries the
+ * current ISO 3166-1 names, and it also accepts the ASCII spellings of names
+ * that are stored with diacritics.
+ */
+const NAME_ALIASES = {
+    // superseded ISO 3166-1 names
+    "turkey": "Türkiye",
+    "swaziland": "Eswatini",
+    "macedonia": "North Macedonia",
+    "macedonia, the former yugoslav republic of": "North Macedonia",
+    "czech republic": "Czechia",
+    "cape verde": "Cabo Verde",
+    "libyan arab jamahiriya": "Libya",
+    "palestinian territory, occupied": "Palestine, State of",
+    "palestine": "Palestine, State of",
+    // ASCII spellings of names stored with diacritics
+    "turkiye": "Türkiye",
+    "aland islands": "Åland Islands",
+    "cote d'ivoire": "Côte d'Ivoire",
+    "ivory coast": "Côte d'Ivoire",
+    "curacao": "Curaçao",
+    "reunion": "Réunion",
+    "saint barthelemy": "Saint Barthélemy",
+    // SX was previously published under the French side's name
+    "st martin": "Sint Maarten (Dutch part)",
+    "sint maarten": "Sint Maarten (Dutch part)",
+    // other names in common use
+    "burma": "Myanmar"
+};
+
 let countryData = null;
 
 function countries() {
@@ -159,7 +195,8 @@ function citiesFrom(rows) {
  * Get every country, or look one up by name, ISO alpha-2 code or alpha-3 code.
  *
  * @param {string} [name] Country name (e.g. `"India"`), alpha-2 code (`"IN"`)
- *   or alpha-3 code (`"IND"`). Case-insensitive.
+ *   or alpha-3 code (`"IND"`). A former name such as `"Turkey"` also resolves.
+ *   Case-insensitive.
  * @returns {Array<Object>} Matching countries, or all countries when `name` is omitted.
  */
 function getCountry(name) {
@@ -169,7 +206,18 @@ function getCountry(name) {
     if (key === undefined) {
         return copyAll(index.rows);
     }
-    return copyAll(index.byName.get(key) || index.byCode.get(key) || []);
+
+    const direct = index.byName.get(key) || index.byCode.get(key);
+    if (direct !== undefined) {
+        return copyAll(direct);
+    }
+
+    const alias = NAME_ALIASES[key];
+    if (alias !== undefined) {
+        return copyAll(index.byName.get(alias.toLowerCase()) || []);
+    }
+
+    return [];
 }
 
 /**

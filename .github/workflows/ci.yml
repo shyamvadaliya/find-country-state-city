@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 18 is the floor that engines.node claims and the minimum for
+        # node:test, so it is tested rather than asserted. 22/24/26 are the
+        # current LTS lines.
+        node: ['18', '20', '22', '24', '26']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run tests
+        run: npm test
+
+  pack:
+    name: pack contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # The published tarball must carry the three data assets and must not
+      # carry the test suite or the workflow. Both have been wrong before.
+      - name: Check tarball contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = require('./pack.json')[0].files.map(f => f.path).sort();
+            const expected = [
+              'LICENSE',
+              'README.md',
+              'assets/city.json',
+              'assets/country.json',
+              'assets/state.json',
+              'index.d.ts',
+              'index.js',
+              'package.json'
+            ];
+            const missing = expected.filter(f => !files.includes(f));
+            const extra = files.filter(f => !expected.includes(f));
+            if (missing.length || extra.length) {
+              console.error('tarball contents wrong');
+              if (missing.length) console.error('  missing:', missing);
+              if (extra.length) console.error('  unexpected:', extra);
+              process.exit(1);
+            }
+            console.log('tarball contents OK:', files.join(', '));
+          "

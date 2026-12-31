@@ -37,7 +37,7 @@ const india: Country | undefined = getCountry('IN')[0];
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `getCountry(name?)` | `Country[]` | Matches on name, alpha-2 code or alpha-3 code. All countries when omitted. |
+| `getCountry(name?)` | `Country[]` | Matches on name, alpha-2 code, alpha-3 code or a former name. All countries when omitted. |
 | `getState(code?)` | `State[]` | `code` is a country code. All states when omitted. |
 | `getCities(name?)` | `City[]` | Matches on city name. All cities when omitted. |
 | `getCitiesOfCountry(countryCode)` | `City[]` | `[]` when omitted. |
@@ -57,6 +57,7 @@ findCountryStateCity.getCountry();      // all countries
 findCountryStateCity.getCountry('india'); // by name
 findCountryStateCity.getCountry('IN');    // by alpha-2 code
 findCountryStateCity.getCountry('IND');   // by alpha-3 code
+findCountryStateCity.getCountry('Turkey'); // former name -> Türkiye
 ```
 
 ```js
@@ -143,6 +144,28 @@ the 8 MB city dataset.
 ```
 $ npm test
 ```
+
+Zero dependencies — the suite runs on Node's built-in `node:test` runner and
+needs Node 18 or newer. It covers the public API, data integrity (code shapes,
+uniqueness, superseded names, and referential integrity across country, state
+and city) and the lazy-loading guarantee. CI runs it on Node 18, 20, 22, 24
+and 26.
+
+## Data
+
+Country names and currency codes follow ISO 3166-1 and ISO 4217. Names that
+have been superseded — `Turkey`, `Swaziland`, `Czech Republic`, `Cape Verde`,
+`Macedonia`, `Libyan Arab Jamahiriya`, `Palestinian Territory, Occupied` — and
+the ASCII spellings of names stored with diacritics (`Curacao`, `Reunion`,
+`Aland Islands`, `Cote d'Ivoire`, `Saint Barthelemy`) are accepted as aliases
+by `getCountry()`, so lookups written against older releases keep working.
+
+Dissolved entities are not listed: `AN` (Netherlands Antilles) and `CS` (Serbia
+and Montenegro) were removed in 4.0.0.
+
+Data files are loaded lazily. Importing the package parses no JSON; each file
+is read the first time a function needs it, so the 8 MB city dataset costs
+nothing unless you call a city function.
 
 ## License
 
