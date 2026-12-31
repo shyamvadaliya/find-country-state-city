@@ -1,23 +1,14 @@
 "use strict";
 
 /**
- * Zero-dependency test suite. Run with `npm test`.
+ * Behavioural tests for the public API.
+ * Zero-dependency: uses the built-in node:test runner. Run with `npm test`.
  */
 
-const assert = require("assert");
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
 const lib = require("../index.js");
-
-let passed = 0;
-const failures = [];
-
-function test(name, fn) {
-    try {
-        fn();
-        passed++;
-    } catch (err) {
-        failures.push({ name: name, err: err });
-    }
-}
 
 // --- getCountry -----------------------------------------------------------
 
@@ -181,11 +172,3 @@ test("repeated country-scoped lookups stay fast", function () {
     const elapsed = Date.now() - start;
     assert.ok(elapsed < 500, "20 state lookups took " + elapsed + "ms, expected < 500ms");
 });
-
-// --- report ---------------------------------------------------------------
-
-console.log("passed: " + passed + ", failed: " + failures.length);
-for (const f of failures) {
-    console.error("\nFAILED: " + f.name + "\n  " + f.err.message);
-}
-if (failures.length > 0) process.exit(1);
